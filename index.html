@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a0409" />
+  <meta name="description" content="AURA RUN — The Bloodstream Chase. A biomedical endless runner through the human cardiovascular system by AURA." />
+  <title>AURA RUN — The Bloodstream Chase</title>
+  <link rel="icon" type="image/png" href="assets/aura-logo.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<!-- SVG ICON LIBRARY -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="grad-heart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff98a8"/><stop offset=".45" stop-color="#e02b47"/><stop offset="1" stop-color="#7c0d25"/></linearGradient>
+    <linearGradient id="grad-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffc44d"/><stop offset="1" stop-color="#c77812"/></linearGradient>
+    <linearGradient id="grad-pulse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9fdff"/><stop offset=".5" stop-color="#6ee9ff"/><stop offset="1" stop-color="#5c7dff"/></linearGradient>
+    <linearGradient id="grad-regen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ffc4d6"/><stop offset="1" stop-color="#ff5c8a"/></linearGradient>
+    <linearGradient id="grad-scan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0f6"/><stop offset=".5" stop-color="#ff6aa9"/><stop offset="1" stop-color="#7b5cff"/></linearGradient>
+    <linearGradient id="grad-wbc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaff"/><stop offset=".5" stop-color="#e9d5f4"/><stop offset="1" stop-color="#9a72c9"/></linearGradient>
+  </defs>
+  <symbol id="i-heart" viewBox="0 0 48 48">
+    <path d="M22 16.5c-2.8-4.2-8.3-5.4-12.2-2.4-4 3.1-4.5 8.9-1.2 13.8 3.2 4.8 9.2 9.2 13 15.6 1.2-5 6.5-10.6 10.6-15.8 3.6-4.6 3.4-10.6-.8-13.4-3.2-2.2-7.3-1.3-9.4 2.2Z" fill="url(#grad-heart)" stroke="#ffd3da" stroke-width="1.2" stroke-opacity=".55"/>
+    <path d="M21.5 17.5c-.5-4.8.5-8 1.5-11.5h6c-1.2 4-2.2 7.3-1.8 11.7" fill="#8b1429" stroke="#ffb4c1" stroke-width="1" stroke-opacity=".5"/>
+    <path d="M29 16c2.6-4.2 7-4.5 9.7-2.3l-3.4 2.2c-1.8-.8-3.2.3-4.3 1.9" fill="#7a1024" stroke="#ffb4c1" stroke-width="1" stroke-opacity=".45"/>
+    <path d="M15.5 16.5c-2.4-3.8-5.6-3.5-7.6-1.2l3.3 1.4c1.3-.8 2.5-.3 3.6 1" fill="#a41a35" stroke="#ffb4c1" stroke-width="1" stroke-opacity=".4"/>
+    <path d="M21 22c1.5 3.2 2 6.2 1.5 9.6M26 24c1.8 2.6 3.3 5.4 4.2 8.6M23.5 24c-1.8 2.3-3.7 4-6 5.3" fill="none" stroke="#ffbfc7" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+  </symbol>
+  <symbol id="i-heart-gold" viewBox="0 0 48 48">
+    <path d="M22 16.5c-2.8-4.2-8.3-5.4-12.2-2.4-4 3.1-4.5 8.9-1.2 13.8 3.2 4.8 9.2 9.2 13 15.6 1.2-5 6.5-10.6 10.6-15.8 3.6-4.6 3.4-10.6-.8-13.4-3.2-2.2-7.3-1.3-9.4 2.2Z" fill="url(#grad-gold)" stroke="#fff6d6" stroke-width="1.2" stroke-opacity=".8"/>
+    <path d="M21.5 17.5c-.5-4.8.5-8 1.5-11.5h6c-1.2 4-2.2 7.3-1.8 11.7" fill="#d89622" stroke="#fff3cc" stroke-width="1" stroke-opacity=".7"/>
+    <path d="M21 22c1.5 3.2 2 6.2 1.5 9.6M26 24c1.8 2.6 3.3 5.4 4.2 8.6" fill="none" stroke="#fffbe8" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+  </symbol>
+  <symbol id="i-pulse" viewBox="0 0 48 48"><path d="M27 4 10 27h11l-2 17 19-25H27l0-15Z" fill="url(#grad-pulse)" stroke="#e9fdff" stroke-width="1.2" stroke-linejoin="round"/><circle cx="36" cy="11" r="3" fill="none" stroke="#9af3ff" stroke-width="2"/><circle cx="9" cy="36" r="2.4" fill="#9af3ff"/></symbol>
+  <symbol id="i-regen" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#ffd0de" stroke-width="1.6" stroke-dasharray="4 4" opacity=".7"/><rect x="8" y="17" width="32" height="14" rx="7" transform="rotate(-35 24 24)" fill="url(#grad-regen)" stroke="#fff" stroke-width="1.2"/><path d="M18 24h12M24 18v12" stroke="#b0123a" stroke-width="3.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-scanner" viewBox="0 0 48 48"><path d="M24 5 40 14v20L24 43 8 34V14L24 5Z" fill="none" stroke="#ff9fc6" stroke-width="1.8"/><path d="M24 12 34 18v12l-10 6-10-6V18l10-6Z" fill="url(#grad-scan)" opacity=".8"/><path d="M8 24h32M24 5v38" stroke="#9af3ff" stroke-width="1.1" stroke-dasharray="3 3" opacity=".85"/><circle cx="24" cy="24" r="4" fill="#fff" opacity=".9"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 8.5c1.8 1.9 1.8 5.1 0 7M18.8 5.8c3.5 3.6 3.5 8.8 0 12.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="m16.5 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5L7 4.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-cell" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="url(#grad-wbc)" stroke="#fff" stroke-width="1.5"/><circle cx="25" cy="27" r="7" fill="#8656bd" opacity=".9"/><circle cx="39" cy="25" r="5.6" fill="#9a6bd1" opacity=".9"/><circle cx="38" cy="39" r="7.5" fill="#7446a8" opacity=".92"/><circle cx="25" cy="40" r="3.4" fill="#b58be4" opacity=".8"/><circle cx="22" cy="19" r="2" fill="#ff9ac9"/><circle cx="46" cy="35" r="2" fill="#ffc6df"/><circle cx="30" cy="47" r="1.6" fill="#c1e9ff"/><path d="M25 27c5-3 9-2 14-2M25 27c2 5 6 9 13 12" fill="none" stroke="#5b3687" stroke-width="2.8" stroke-linecap="round" opacity=".75"/></symbol>
+  <symbol id="i-rbc" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="#c51d3b" stroke="#ff8b9c" stroke-width="1.5"/><circle cx="32" cy="32" r="24" fill="none" stroke="#7f0c22" stroke-width="3" opacity=".5"/><ellipse cx="32" cy="32" rx="12" ry="11" fill="#8f1129" opacity=".75"/><ellipse cx="32" cy="32" rx="7" ry="6" fill="#e04b62" opacity=".5"/><path d="M15 24c5-8 18-12 28-7" fill="none" stroke="#ffd3d9" stroke-width="2.4" stroke-linecap="round" opacity=".6"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v3h3v2c0 2.8-2 4.6-4.3 4.9A5 5 0 0 1 13 16v2h3v2H8v-2h3v-2a5 5 0 0 1-2.7-2.1C5.9 13.6 4 11.8 4 9V7h3V4Zm0 5H6v.4c0 1.6 1 2.7 2.2 3.1A6 6 0 0 1 7 9.2V9Zm10 0v.2a6 6 0 0 1-1.2 3.3C17 12.1 18 11 18 9.4V9h-1Z" fill="currentColor"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-swipe" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v10m0-10-2.4 2.4M12 7l2.4 2.4M12 17l-2.4-2.4M12 17l2.4-2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="app" data-state="menu" data-zone="0" data-chase="low">
+  <canvas id="game-canvas" aria-label="AURA RUN 3D game view"></canvas>
+  <div id="speedlines" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- IN-GAME HUD -->
+  <section id="hud" aria-label="Game status">
+    <div class="hud-top">
+      <div class="glass hud-brand">
+        <img src="assets/aura-logo.png" alt="AURA" class="hud-logo" />
+        <div class="hud-score-wrap">
+          <span class="micro-label">SCORE</span>
+          <span id="hud-score">0</span>
+          <span class="hud-zone"><i class="dot"></i><span id="hud-zone">AORTA PRIME</span></span>
+        </div>
+      </div>
+      <div class="hud-metrics">
+        <div class="glass metric hearts">
+          <svg class="metric-icon"><use href="#i-heart"/></svg>
+          <div><span id="hud-hearts">0</span><small>HEARTS</small></div>
+        </div>
+        <div class="glass metric">
+          <div><span id="hud-distance">0<em>m</em></span><small>DISTANCE</small></div>
+        </div>
+        <div class="glass metric best">
+          <svg class="metric-icon small"><use href="#i-trophy"/></svg>
+          <div><span id="hud-best">0</span><small>BEST</small></div>
+        </div>
+      </div>
+      <div class="hud-buttons">
+        <button id="btn-mute-hud" class="glass icon-btn js-mute" aria-label="Mute sound" title="Mute (M)"><svg><use href="#i-sound"/></svg></button>
+        <button id="btn-pause" class="glass icon-btn" aria-label="Pause game" title="Pause (Esc)"><svg><use href="#i-pause"/></svg></button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="glass vitals">
+        <div class="vitals-row">
+          <span class="micro-label">MYO-VITALITY</span>
+          <div id="vitality-pips" class="pips" aria-label="Vitality"></div>
+        </div>
+        <div class="chase-block">
+          <div class="chase-labels">
+            <span class="micro-label"><svg class="inline-icon"><use href="#i-cell"/></svg> LEUKOCYTE PURSUIT</span>
+            <span id="chase-status" class="chase-status">DISTANCED</span>
+          </div>
+          <div class="chase-track">
+            <div class="chase-zones"><i></i><i></i><i></i></div>
+            <div id="chase-fill" class="chase-fill"></div>
+            <div id="chase-marker" class="chase-marker"><svg><use href="#i-cell"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <div id="powerup-stack" class="powerup-stack" aria-live="polite"></div>
+    </div>
+
+    <div id="zone-banner" class="zone-banner" aria-live="polite">
+      <span class="zone-kicker">ENTERING VASCULAR SECTOR</span>
+      <strong id="zone-banner-name">AORTA PRIME</strong>
+      <span id="zone-banner-desc">Oxygen-rich highway of the systemic circuit</span>
+    </div>
+    <div id="combo-chip" class="combo-chip">COMBO <b>×0</b></div>
+    <div id="scan-overlay" class="scan-overlay" aria-hidden="true"></div>
+    <div class="hud-hint" id="hud-hint"><span class="desktop-hint">← → LANES &nbsp;·&nbsp; ↑ / SPACE JUMP &nbsp;·&nbsp; ↓ SLIDE &nbsp;·&nbsp; ESC PAUSE</span><span class="touch-hint">SWIPE TO MOVE &nbsp;·&nbsp; ↑ JUMP &nbsp;·&nbsp; ↓ SLIDE</span></div>
+  </section>
+
+  <div id="fx-layer" aria-hidden="true"></div>
+  <!-- START SCREEN -->
+  <section id="menu" class="screen menu-screen" aria-label="Main menu">
+    <div class="menu-topbar">
+      <div class="live-pill"><i></i> CARDIOVASCULAR LINK · LIVE</div>
+      <div class="glass audio-dock">
+        <button class="icon-btn js-mute" aria-label="Mute sound" title="Mute (M)"><svg><use href="#i-sound"/></svg></button>
+        <input class="js-volume" type="range" min="0" max="100" value="70" aria-label="Music and sound volume" />
+      </div>
+    </div>
+
+    <div class="menu-panel">
+      <div class="menu-kicker"><span class="pulse-dot"></span> AURA BIOMEDICAL ENGINEERING · DEEPMYO-3D</div>
+      <div class="logo-stage">
+        <div class="logo-glow"></div>
+        <img src="assets/aura-logo.png" alt="AURA original logo" class="main-logo" />
+      </div>
+      <h1 class="game-title"><span class="t-aura">AURA</span> <span class="t-run">RUN</span></h1>
+      <div class="title-rule"><i></i><span>THE BLOODSTREAM CHASE</span><i></i></div>
+      <p class="menu-blurb">Suit up as AURA's <b>Myo-Runner</b>. Harvest anatomical hearts, weave past giant erythrocytes, and outrun the leukocyte hunting you through the living cardiovascular grid.</p>
+
+      <div class="menu-actions">
+        <button id="btn-play" class="btn btn-primary btn-play">
+          <span class="btn-play-icon"><svg><use href="#i-play"/></svg></span>
+          <span class="btn-play-text"><b>PLAY RUN</b><small>ENTER THE BLOODSTREAM</small></span>
+          <span class="btn-play-key">ENTER</span>
+        </button>
+        <div class="menu-secondary">
+          <button id="btn-howto" class="btn btn-ghost"><svg><use href="#i-key"/></svg><span>HOW TO PLAY</span></button>
+          <button id="btn-science" class="btn btn-ghost"><svg><use href="#i-scanner"/></svg><span>THE SCIENCE</span></button>
+        </div>
+      </div>
+
+      <div class="menu-stats">
+        <div class="stat-card"><span class="micro-label">HIGH SCORE</span><b id="menu-best">0</b></div>
+        <div class="stat-card"><span class="micro-label">BEST DISTANCE</span><b id="menu-best-distance">0<em>m</em></b></div>
+        <div class="stat-card"><span class="micro-label">HEARTS HARVESTED</span><b id="menu-total-hearts">0</b></div>
+      </div>
+
+      <div class="suit-picker">
+        <span class="micro-label">MYO-SUIT LOADOUT</span>
+        <div class="suit-options" role="group" aria-label="Choose runner suit">
+          <button class="suit-btn active" data-suit="0" title="AURA Voyager"><i style="--sa:#f7eef1;--sb:#5e1024;--sc:#7df9ff"></i><span>VOYAGER</span></button>
+          <button class="suit-btn" data-suit="1" title="Crimson Hemo"><i style="--sa:#2b0813;--sb:#d8a13a;--sc:#ffcf6b"></i><span>HEMO</span></button>
+          <button class="suit-btn" data-suit="2" title="Lab Platinum"><i style="--sa:#ece9f2;--sb:#f0a5c2;--sc:#ff7fae"></i><span>PLATINUM</span></button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="menu-readout glass" aria-hidden="true">
+      <div class="readout-head"><span class="micro-label">DEEPMYO-3D // FIELD TELEMETRY</span><i class="live-dot"></i></div>
+      <div class="ecg-strip"><svg viewBox="0 0 320 44" preserveAspectRatio="none"><polyline points="0,24 38,24 48,20 58,24 92,24 100,10 108,38 116,17 124,24 162,24 174,21 184,24 210,24 218,6 226,40 234,19 242,24 276,24 286,20 296,24 320,24"/></svg></div>
+      <div class="readout-grid">
+        <div><span>SECTORS</span><b>04</b></div>
+        <div><span>HEART CLASSES</span><b>03</b></div>
+        <div><span>BIO-ENHANCERS</span><b>04</b></div>
+      </div>
+    </aside>
+    <div class="menu-footnote">Headphones recommended · Sound on for the full pulse</div>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <div id="countdown" class="countdown hidden" aria-live="assertive">
+    <div class="countdown-box">
+      <div class="countdown-label">SYNCHRONIZING MYO-RUNNER</div>
+      <div class="countdown-number" id="countdown-number">3</div>
+      <div class="countdown-bar"><i id="countdown-fill"></i></div>
+      <div class="countdown-tip" id="countdown-tip">Dodge erythrocytes · Harvest hearts · Outrun the leukocyte</div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pause" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="modal-backdrop"></div>
+    <div class="panel pause-panel">
+      <img src="assets/aura-logo.png" alt="AURA" class="panel-logo" />
+      <div class="panel-kicker">HEMOTRANSIT SUSPENDED</div>
+      <h2 id="pause-title" class="panel-title">PAUSED</h2>
+      <p class="panel-copy">The bloodstream holds its breath. Take a moment, runner.</p>
+      <div class="pause-actions">
+        <button id="btn-resume" class="btn btn-primary"><svg><use href="#i-play"/></svg><span>RESUME RUN</span></button>
+        <div class="pause-actions-row">
+          <button id="btn-pause-restart" class="btn btn-ghost"><span>RESTART</span></button>
+          <button id="btn-pause-menu" class="btn btn-ghost"><span>MAIN MENU</span></button>
+        </div>
+      </div>
+      <div class="audio-setting">
+        <button class="icon-btn js-mute" aria-label="Mute sound" title="Mute (M)"><svg><use href="#i-sound"/></svg></button>
+        <div class="audio-setting-slider"><span class="micro-label">AUDIO LEVEL</span><input class="js-volume" type="range" min="0" max="100" value="70" aria-label="Music and sound volume" /></div>
+        <span class="audio-value js-volume-value">70%</span>
+      </div>
+      <div class="pause-legend">
+        <span><kbd>←</kbd><kbd>→</kbd> SWITCH LANE</span><span><kbd>↑</kbd><kbd>SPACE</kbd> JUMP</span><span><kbd>↓</kbd> SLIDE</span><span><kbd>ESC</kbd> RESUME</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div id="howto" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+    <div class="modal-backdrop" data-close="howto"></div>
+    <div class="panel info-panel">
+      <button class="panel-close" data-close="howto" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      <div class="info-head">
+        <img src="assets/aura-logo.png" alt="AURA" class="panel-logo left" />
+        <div><div class="panel-kicker">FIELD MANUAL // MYO-RUNNER PROTOCOL</div><h2 id="howto-title" class="panel-title">HOW TO PLAY</h2></div>
+      </div>
+      <div class="info-scroll">
+        <div class="manual-grid">
+          <section class="manual-card">
+            <h3><span>01</span> CONTROLS</h3>
+            <div class="control-row"><div class="keys"><kbd>←</kbd><kbd>→</kbd><span class="or">or</span><kbd>A</kbd><kbd>D</kbd></div><p><b>Switch lanes</b><br/>Thread between three bloodstream channels.</p></div>
+            <div class="control-row"><div class="keys"><kbd>↑</kbd><kbd>SPACE</kbd><span class="or">/</span><kbd>W</kbd></div><p><b>Jump</b><br/>Leap over low-floating erythrocytes and grab heart arcs.</p></div>
+            <div class="control-row"><div class="keys"><kbd>↓</kbd><span class="or">/</span><kbd>S</kbd></div><p><b>Slide</b><br/>Duck beneath overhead erythrocytes. Press ↓ mid-air to dive.</p></div>
+            <div class="control-row"><div class="keys"><kbd>ESC</kbd><span class="or">/</span><kbd>P</kbd></div><p><b>Pause</b><br/>Suspend the run at any moment.</p></div>
+            <div class="control-row mobile-control-row"><div class="keys"><svg class="key-svg"><use href="#i-swipe"/></svg></div><p><b>Touch / swipe</b><br/>Swipe left or right to switch lanes, up to jump, down to slide.</p></div>
+          </section>
+
+          <section class="manual-card">
+            <h3><span>02</span> KNOW YOUR BLOODSTREAM</h3>
+            <div class="hazard-list">
+              <div class="hazard"><span class="hazard-ico h-rbc"><svg><use href="#i-rbc"/></svg></span><p><b>Blocking erythrocyte</b><br/>A giant biconcave disc filling one lane. <em>Switch lanes.</em></p></div>
+              <div class="hazard"><span class="hazard-ico h-low"><svg><use href="#i-rbc"/></svg></span><p><b>Low-floating erythrocyte</b><br/>Skimming the plasma floor. <em>Jump over it.</em></p></div>
+              <div class="hazard"><span class="hazard-ico h-high"><svg><use href="#i-rbc"/></svg></span><p><b>Overhead erythrocyte</b><br/>Hovering across the lane. <em>Slide underneath.</em></p></div>
+            </div>
+            <h3 class="mt"><span>03</span> HARVEST &amp; SURVIVE</h3>
+            <div class="heart-legend">
+              <div><svg><use href="#i-heart"/></svg><p><b>Anatomical Heart</b><span>+10 pts · +1 heart</span></p></div>
+              <div class="gold"><svg><use href="#i-heart-gold"/></svg><p><b>Golden Heart · rare</b><span>+50 pts · +5 hearts</span></p></div>
+              <div class="core"><svg><use href="#i-heart"/></svg><p><b>AURA Core Heart · special</b><span>+25 pts · +2 hearts</span></p></div>
+            </div>
+            <p class="manual-note"><b>Leukocyte pursuit:</b> every collision costs one Myo-Vitality and draws the white blood cell closer. With zero vitality — or a full pursuit meter — it engulfs you. Chain hearts to push it back and build combos.</p>
+          </section>
+        </div>
+
+        <section class="powerup-manual">
+          <h3><span>04</span> BIO-ENHANCERS</h3>
+          <div class="powerup-cards">
+            <div class="pu-card pu-gold"><svg><use href="#i-heart-gold"/></svg><b>GOLDEN HEART</b><span>Aegis protocol. 7s of invincibility — shatter obstacles on contact.</span></div>
+            <div class="pu-card pu-pulse"><svg><use href="#i-pulse"/></svg><b>ELECTRICAL PULSE</b><span>Action-potential overdrive. 5.5s speed surge, ×2 score, plasma arcs.</span></div>
+            <div class="pu-card pu-regen"><svg><use href="#i-regen"/></svg><b>REGENERATION</b><span>Restores one lost vitality pip and adds a 4s protective shield.</span></div>
+            <div class="pu-card pu-scan"><svg><use href="#i-scanner"/></svg><b>DEEPMYO SCANNER</b><span>Physics-informed scan highlights upcoming obstacles for 9s.</span></div>
+          </div>
+        </section>
+      </div>
+      <div class="info-footer"><button class="btn btn-primary btn-small" data-close="howto"><span>GOT IT, RUNNER</span></button></div>
+    </div>
+  </div>
+  <!-- THE SCIENCE MODAL -->
+  <div id="science" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="science-title">
+    <div class="modal-backdrop" data-close="science"></div>
+    <div class="panel info-panel science-panel">
+      <button class="panel-close" data-close="science" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      <div class="info-head">
+        <img src="assets/aura-logo.png" alt="AURA" class="panel-logo left" />
+        <div><div class="panel-kicker">AURA RESEARCH // DEEPMYO-3D</div><h2 id="science-title" class="panel-title">THE SCIENCE BEHIND THE RUN</h2></div>
+      </div>
+      <div class="science-body">
+        <a class="poster-frame" href="assets/deepmyo-poster.jpg" target="_blank" rel="noopener" title="Open the DeepMyo-3D poster">
+          <img src="assets/deepmyo-poster.jpg" alt="DeepMyo-3D research poster" />
+          <span class="poster-tag">DEEPMYO-3D · RESEARCH POSTER</span>
+        </a>
+        <div class="science-copy">
+          <div class="science-quote">“Where Magic Meets Medicine.”</div>
+          <h3>DEEPMYO-3D</h3>
+          <p class="science-sub">Volumetric Mapping of Arrhythmogenic Ventricular Substrates via Anisotropic Physics-Informed AI</p>
+          <p>Ventricular tachycardia is a dangerous heart rhythm disorder that often arises from fibrous scar buried deep inside the heart wall. Catheters can only record voltage on the surface — the scar itself stays hidden.</p>
+          <p>Our team built <b>DeepMyo-3D</b>: a physics-informed neural network that reconstructs the hidden 3D scar map from surface-only measurements. It learns how electricity travels through anisotropic heart tissue, then works backwards to locate the scar. On two simulated tissue datasets it reached Dice scores of <b>0.726</b> (MATLAB) and <b>0.721</b> (openCARP).</p>
+          <p class="science-game-link"><b>AURA RUN</b> turns that research identity into a living cardiovascular universe: the DeepMyo Scanner power-up is a nod to the team's 3D scar reconstruction, while every anatomical heart, erythrocyte and leukocyte is built to be scientifically recognizable.</p>
+          <div class="science-stats">
+            <div><b>0.726</b><span>DICE · MATLAB</span></div>
+            <div><b>0.721</b><span>DICE · OPENCARP</span></div>
+            <div><b>3D</b><span>EP-PINN RECONSTRUCTION</span></div>
+          </div>
+          <div class="credits">
+            <span class="micro-label">AURA TEAM</span>
+            <p>Sama Mohamed · Mostafa Mohamed · Malak Osama · Ahd Ahmed · Adam Diaa · Ebrahim Nasser</p>
+            <p class="supervisor">Supervised by Dr. Ahmed Abd El Samea · MTHG202</p>
+          </div>
+          <a class="btn btn-ghost btn-small poster-link" href="assets/deepmyo-poster.jpg" target="_blank" rel="noopener"><span>OPEN FULL POSTER</span><svg><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <section id="gameover" class="screen gameover-screen hidden" aria-label="Game over">
+    <div class="gameover-panel">
+      <div class="go-head">
+        <img src="assets/aura-logo.png" alt="AURA" class="go-logo" />
+        <div class="go-kicker">IMMUNE RESPONSE COMPLETE // SIGNAL LOST</div>
+      </div>
+      <h2 class="go-title">LEUKOCYTE <span>CAPTURE</span></h2>
+      <p class="go-reason" id="gameover-reason">The white blood cell caught up with your Myo-Runner.</p>
+      <div class="go-score-wrap">
+        <span class="micro-label">FINAL SCORE</span>
+        <div class="go-score" id="gameover-score">0</div>
+        <div id="new-record" class="new-record hidden"><i></i> NEW PERSONAL BEST <i></i></div>
+      </div>
+      <div class="go-stats">
+        <div><svg><use href="#i-heart"/></svg><span>HEARTS</span><b id="gameover-hearts">0</b></div>
+        <div><span class="stat-glyph">⌁</span><span>DISTANCE</span><b id="gameover-distance">0<em>m</em></b></div>
+        <div><svg><use href="#i-trophy"/></svg><span>BEST SCORE</span><b id="gameover-best">0</b></div>
+      </div>
+      <div class="go-actions">
+        <button id="btn-restart" class="btn btn-primary"><svg><use href="#i-play"/></svg><span>RUN AGAIN</span><kbd>ENTER</kbd></button>
+        <button id="btn-menu" class="btn btn-ghost"><span>MAIN MENU</span></button>
+      </div>
+      <div class="go-foot">The heart keeps beating. So do you, runner.</div>
+    </div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="webgl-error" class="hidden">
+    <img src="assets/aura-logo.png" alt="AURA" />
+    <h2>WebGL 2 is required</h2>
+    <p>AURA RUN needs hardware-accelerated WebGL. Please open it in a recent version of Chrome, Edge, Firefox or Safari with graphics acceleration enabled.</p>
+  </div>
+</div>
+<script src="js/three.min.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/models.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/world.js"></script>
+<script src="js/factories.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
