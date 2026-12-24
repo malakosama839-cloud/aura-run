@@ -146,6 +146,7 @@
         <div class="menu-secondary">
           <button id="btn-howto" class="btn btn-ghost"><svg><use href="#i-key"/></svg><span>HOW TO PLAY</span></button>
           <button id="btn-science" class="btn btn-ghost"><svg><use href="#i-scanner"/></svg><span>THE SCIENCE</span></button>
+          <button id="btn-leaderboard" class="btn btn-ghost btn-lb"><svg><use href="#i-trophy"/></svg><span>LEADERBOARD</span></button>
         </div>
       </div>
 
@@ -300,6 +301,37 @@
     </div>
   </div>
 
+  <!-- LEADERBOARD MODAL -->
+  <div id="leaderboard" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+    <div class="modal-backdrop" data-close="leaderboard"></div>
+    <div class="panel lb-panel">
+      <button class="panel-close" data-close="leaderboard" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      <div class="info-head">
+        <img src="assets/aura-logo.png" alt="AURA" class="panel-logo left" />
+        <div><div class="panel-kicker">AURA HEMOTRANSIT // RECORD BOARD</div><h2 id="leaderboard-title" class="panel-title">LEADERBOARD</h2></div>
+      </div>
+      <div class="lb-scroll">
+        <div class="lb-summary">
+          <div><span class="micro-label">TOP SCORE</span><b id="lb-best">0</b></div>
+          <div><span class="micro-label">BEST DISTANCE</span><b id="lb-best-dist">0<em>m</em></b></div>
+          <div><span class="micro-label">RUNS LOGGED</span><b id="lb-runs">0</b></div>
+        </div>
+        <ol id="lb-list" class="lb-list" aria-label="Top 10 runs"></ol>
+        <div id="lb-empty" class="lb-empty hidden">
+          <svg><use href="#i-trophy"/></svg>
+          <b>NO RUNS ON THE BOARD YET</b>
+          <span>Every finished run is scored here automatically. Your top 10 runs stay saved on this device, even after you refresh or close the page.</span>
+        </div>
+      </div>
+      <div class="lb-foot">
+        <label class="lb-tag-field" for="lb-tag-input"><span class="micro-label">RUNNER TAG</span>
+          <input id="lb-tag-input" class="tag-input" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="RUNNER" aria-label="Runner tag used for future leaderboard entries" />
+        </label>
+        <button class="btn btn-primary btn-small" data-close="leaderboard"><span>CLOSE</span></button>
+      </div>
+    </div>
+  </div>
+
   <!-- GAME OVER SCREEN -->
   <section id="gameover" class="screen gameover-screen hidden" aria-label="Game over">
     <div class="gameover-panel">
@@ -314,6 +346,17 @@
         <div class="go-score" id="gameover-score">0</div>
         <div id="new-record" class="new-record hidden"><i></i> NEW PERSONAL BEST <i></i></div>
       </div>
+      <div id="go-rank" class="go-rank hidden">
+        <div class="go-rank-info">
+          <svg><use href="#i-trophy"/></svg>
+          <span>LEADERBOARD</span>
+          <b id="go-rank-pos">#1</b>
+          <em id="go-rank-note">NEW ENTRY</em>
+        </div>
+        <label class="go-tag" for="go-tag-input"><span>RUNNER TAG</span>
+          <input id="go-tag-input" class="tag-input" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="RUNNER" aria-label="Runner tag for this leaderboard entry" />
+        </label>
+      </div>
       <div class="go-stats">
         <div><svg><use href="#i-heart"/></svg><span>HEARTS</span><b id="gameover-hearts">0</b></div>
         <div><span class="stat-glyph">⌁</span><span>DISTANCE</span><b id="gameover-distance">0<em>m</em></b></div>
@@ -321,7 +364,10 @@
       </div>
       <div class="go-actions">
         <button id="btn-restart" class="btn btn-primary"><svg><use href="#i-play"/></svg><span>RUN AGAIN</span><kbd>ENTER</kbd></button>
-        <button id="btn-menu" class="btn btn-ghost"><span>MAIN MENU</span></button>
+        <div class="go-actions-row">
+          <button id="btn-go-leaderboard" class="btn btn-ghost"><svg><use href="#i-trophy"/></svg><span>LEADERBOARD</span></button>
+          <button id="btn-menu" class="btn btn-ghost"><span>MAIN MENU</span></button>
+        </div>
       </div>
       <div class="go-foot">The heart keeps beating. So do you, runner.</div>
     </div>

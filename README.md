@@ -40,6 +40,12 @@ On first click/tap the game unlocks audio and starts the menu pulse.
 | Start run / restart | `Enter` | Buttons |
 | Mute / unmute | `M` | Speaker buttons |
 
+**Touch input.** On phones and tablets swipes are read with native **Touch Events** (mouse
+and pen still use Pointer Events). A swipe up anywhere on the playfield — even starting
+over the bottom HUD — launches the Myo-Runner off the floor and the rig visibly lifts;
+swipe down while airborne to dive. A gesture needs ~16 px of travel and is classified by
+its dominant axis, so slightly diagonal swipes still register as left/right.
+
 ---
 
 ## How the run works
@@ -59,6 +65,8 @@ On first click/tap the game unlocks audio and starts the menu pulse.
   hits and mistakes bring it closer. Perfect play can *push it back* at combo milestones.
 - **Score** grows with distance (metres) plus hearts. Each run ends with a full stat
   breakdown and a **new personal best** badge when you beat your record.
+- **Leaderboard.** Every finished run is scored automatically and placed on a persistent
+  top-10 board — see below.
 
 ### Power-ups
 
@@ -83,6 +91,30 @@ Every 650 m the bloodstream changes theme and the pace climbs:
 Pick a suit on the start screen — **Voyager**, **Hemo** or **Platinum**. Your pick, best
 score, best distance, total hearts harvested, audio level and mute state are saved in
 `localStorage` under `aurarun_save_v1`.
+
+### Leaderboard
+
+Open **Leaderboard** from the start screen or from the game-over screen.
+
+- **Top 10 runs.** Every finished run is inserted automatically and the board is trimmed to
+  the best 10. Entries are ranked by **score**, then **distance**, then the earlier run
+  (ties keep the older entry ahead). Empty runs (0 score and 0 m) are ignored, and a run
+  that doesn't make the top 10 simply doesn't appear on the board.
+- **Game over.** If your run makes the board you'll see a rank row under the final score —
+  `LEADERBOARD #n` plus `TOP OF THE BOARD`, `PERSONAL BEST` or `NEW ENTRY` — with a
+  **Runner Tag** field. Typing a tag (up to 12 characters, letters/numbers, shown uppercase)
+  renames that run live on the board.
+- **Board panel.** Shows top score, best distance, runs logged, and each entry's rank
+  medal, tag, score, date, distance, hearts and suit, with a `LAST RUN` chip on your latest
+  qualifying run. The **Runner Tag** field at the bottom sets the tag used for future runs
+  (it also renames your latest run while it is still the current session).
+- **Saved across refreshes.** The board, runner tag and last-run marker live in
+  `localStorage` under the same `aurarun_save_v1` key, so refreshing or closing the page
+  never erases them; there is deliberately no clear/reset button. A save from an older
+  version without a board is migrated by seeding it with the stored personal best.
+- **Per device/browser.** This is a local board — it is not shared between devices or
+  players. A shared online leaderboard would need a backend service (e.g. a small API or
+  database); this static build has none.
 
 ---
 
@@ -163,6 +195,12 @@ git push -u origin main
   swipe controls, stacked HUD, full-width panels) and short landscape phones.
 - **Accessibility & comfort.** Focus-visible outlines, `aria` labels on dialogs and
   controls, and `prefers-reduced-motion` disables ambient CSS motion.
-- **Debug hooks (for QA).** `window.AURARUN` exposes read-only state plus
-  `AURARUN.debug.advance(seconds)` / `skip()` / `grant(type)` / `zone(n)` / `power()` /
-  `obstacle()` / `heart()` / `clear()` for deterministic automated testing.
+- **Debug hooks (for QA).** `window.AURARUN` exposes read-only state (`state`, `session`,
+  `world`, `audio`, `save`, `modal`) plus `start()` / `pause()` / `resume()` / `menu()` /
+  `input.*` and `AURARUN.debug.advance(seconds, step)` / `skip()` / `grant(type)` /
+  `zone(n)` / `power()` / `obstacle()` / `heart()` / `hit()` / `catch()` / `addDistance(m)` /
+  `gameOver(reason)` / `clear()` for deterministic automated testing.
+- **Save schema (`aurarun_save_v1`).** `bestScore`, `bestDistance`, `totalHearts`, `games`,
+  `suit`, `muted`, `volume`, `tag`, `leaderboard` (array of
+  `{id, name, score, distance, hearts, suit, zone, date}`) and `lastEntryId`. All loaded
+  values are sanitised; corrupt or non-object JSON falls back to clean defaults.

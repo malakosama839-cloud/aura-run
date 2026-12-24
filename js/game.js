@@ -12,6 +12,8 @@
   //  Constants & tiny utilities
   // ─────────────────────────────────────────────────────────────
   const SAVE_KEY = 'aurarun_save_v1';
+  const MAX_BOARD = 10;       // leaderboard keeps the best 10 runs
+  const TAG_FALLBACK = 'RUNNER';
   const LANES = [-2.7, 0, 2.7];
   const ZONE_LEN = 650;
   const COUNT_STEP = 0.64;
@@ -51,7 +53,9 @@
   let world = null, audio = null;
   let state = 'menu';
   let session = null;
-  let save = { bestScore: 0, bestDistance: 0, totalHearts: 0, games: 0, suit: 0, muted: false, volume: 70 };
+  let save = { bestScore: 0, bestDistance: 0, totalHearts: 0, games: 0, suit: 0, muted: false, volume: 70, tag: TAG_FALLBACK, leaderboard: [], lastEntryId: '' };
+  let lastEntry = null; // this session's qualifying run (game over screen), editable until the next run
+  let saveMigrated = false;
   let modalOpen = null;
   let lastFocus = null;
   let gameClock = 0;
@@ -66,8 +70,32 @@
   let recordToken = 0;
 
   // ─────────────────────────────────────────────────────────────
-  //  Persistence
+  //  Persistence (profile + persistent leaderboard)
   // ─────────────────────────────────────────────────────────────
+  function cleanTag(v, allowEmpty) {
+    let s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12).toUpperCase();
+    if (!s && !allowEmpty) s = TAG_FALLBACK;
+    return s;
+  }
+  function normBoardEntry(o) {
+    if (!o || typeof o !== 'object') return null;
+    const score = Math.max(0, Math.floor(Number(o.score) || 0));
+    const distance = Math.max(0, Math.floor(Number(o.distance) || 0));
+    if (score <= 0 && distance <= 0) return null;
+    return {
+      id: typeof o.id === 'string' && o.id ? o.id.slice(0, 40) : ('r' + Math.random().toString(36).slice(2, 10)),
+      name: cleanTag(o.name),
+      score, distance,
+      hearts: Math.max(0, Math.floor(Number(o.hearts) || 0)),
+      suit: clamp((Number(o.suit) || 0) | 0, 0, 2),
+      zone: clamp((Number(o.zone) || 0) | 0, 0, 3),
+      date: Math.max(0, Number(o.date) || 0),
+    };
+  }
+  function sortBoard(list) {
+    // Highest score first; ties -> longer distance; then the earlier run keeps its place.
+    return list.sort((a, b) => (b.score - a.score) || (b.distance - a.distance) || (a.date - b.date) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  }
   function loadSave() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -81,12 +109,135 @@
           save.suit = clamp((Number(o.suit) || 0) | 0, 0, 2);
           save.muted = !!o.muted;
           save.volume = clamp(Number(o.volume != null ? o.volume : 70), 0, 100);
+          save.tag = cleanTag(o.tag);
+          let board = null;
+          if (Array.isArray(o.leaderboard)) {
+            board = [];
+            for (const e of o.leaderboard) { const n = normBoardEntry(e); if (n) board.push(n); }
+          }
+          if (!board) {
+            // Older save without a leaderboard: seed it with the stored personal best.
+            board = [];
+            if (save.bestScore > 0) {
+              const seed = normBoardEntry({ id: 'legacy-best', name: save.tag, score: save.bestScore, distance: save.bestDistance, hearts: 0, suit: save.suit, zone: 0, date: Date.now() });
+              if (seed) { board.push(seed); saveMigrated = true; }
+            }
+          }
+          save.leaderboard = sortBoard(board).slice(0, MAX_BOARD);
+          save.lastEntryId = typeof o.lastEntryId === 'string' && save.leaderboard.some((e) => e.id === o.lastEntryId) ? o.lastEntryId : '';
         }
       }
     } catch (err) { /* private mode / blocked storage — play on */ }
   }
   function persist() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (err) { /* ignore */ }
+  }
+  /** Insert a finished run into the persistent top-10 board. Returns { entry, rank, qualified } or null. */
+  function boardInsert(run) {
+    if (!run) return null;
+    const score = Math.max(0, Math.floor(Number(run.score) || 0));
+    const distance = Math.max(0, Math.floor(Number(run.distance) || 0));
+    if (score <= 0 && distance <= 0) return null; // ignore empty / instant runs
+    const entry = normBoardEntry({
+      id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      name: save.tag, score, distance,
+      hearts: run.hearts, suit: run.suit, zone: run.zone, date: Date.now(),
+    });
+    if (!entry) return null;
+    const list = save.leaderboard.slice();
+    list.push(entry);
+    sortBoard(list);
+    const pos = list.indexOf(entry) + 1;
+    const qualified = pos <= MAX_BOARD;
+    save.leaderboard = list.slice(0, MAX_BOARD);
+    if (qualified) save.lastEntryId = entry.id;
+    return { entry, rank: qualified ? pos : 0, qualified };
+  }
+  const SUIT_NAMES = ['VOYAGER', 'HEMO', 'PLATINUM'];
+  function fmtDay(ms) {
+    if (!ms) return '';
+    try {
+      const d = new Date(ms);
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    } catch (err) { return ''; }
+  }
+  function renderLeaderboard() {
+    if (!els.lbList) return;
+    const list = save.leaderboard || [];
+    setText(els.lbRuns, fmt(save.games));
+    setText(els.lbBest, fmt(save.bestScore));
+    els.lbBestDist.innerHTML = fmt(Math.floor(save.bestDistance)) + '<em>m</em>';
+    els.lbEmpty.classList.toggle('hidden', list.length > 0);
+    els.lbList.innerHTML = '';
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i];
+      const latest = e.id === save.lastEntryId;
+      const li = document.createElement('li');
+      li.className = 'lb-row' + (i < 3 ? ' r' + (i + 1) : '') + (latest ? ' latest' : '');
+      const rank = document.createElement('span');
+      rank.className = 'lb-rank';
+      rank.textContent = String(i + 1);
+      const main = document.createElement('span');
+      main.className = 'lb-main';
+      const name = document.createElement('span');
+      name.className = 'lb-name';
+      const nameText = document.createElement('span');
+      nameText.className = 'lb-name-text';
+      nameText.textContent = e.name;
+      name.appendChild(nameText);
+      if (latest) {
+        const chip = document.createElement('i');
+        chip.className = 'lb-new';
+        chip.textContent = 'LAST RUN';
+        name.appendChild(chip);
+      }
+      const meta = document.createElement('span');
+      meta.className = 'lb-meta';
+      const bits = [];
+      if (e.date) bits.push(fmtDay(e.date));
+      bits.push(fmt(e.distance) + ' m');
+      bits.push(e.hearts + (e.hearts === 1 ? ' heart' : ' hearts'));
+      bits.push(SUIT_NAMES[clamp(e.suit | 0, 0, 2)]);
+      meta.textContent = bits.filter(Boolean).join(' · ');
+      main.appendChild(name);
+      main.appendChild(meta);
+      const score = document.createElement('span');
+      score.className = 'lb-score';
+      score.textContent = fmt(e.score);
+      li.appendChild(rank);
+      li.appendChild(main);
+      li.appendChild(score);
+      els.lbList.appendChild(li);
+    }
+    if (els.lbTagInput && document.activeElement !== els.lbTagInput) els.lbTagInput.value = save.tag || '';
+  }
+  /** Live-sync the runner tag inputs; a just-finished qualifying run is renamed with them. */
+  function syncTagFrom(input) {
+    const tag = cleanTag(input.value, true);
+    save.tag = tag;
+    const display = tag || TAG_FALLBACK;
+    if (lastEntry && lastEntry.id === save.lastEntryId) {
+      lastEntry.name = display;
+      for (const e of save.leaderboard) if (e.id === lastEntry.id) e.name = display;
+    }
+    persist();
+    const other = input === els.lbTagInput ? els.goTagInput : els.lbTagInput;
+    if (other && document.activeElement !== other) other.value = tag;
+    if (modalOpen === 'leaderboard') renderLeaderboard();
+  }
+  function bindTagInput(input) {
+    if (!input) return;
+    input.addEventListener('input', () => syncTagFrom(input));
+    input.addEventListener('blur', () => {
+      const tag = cleanTag(input.value, false);
+      if (input.value !== tag) input.value = tag;
+      save.tag = tag;
+      syncTagFrom(input);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); input.blur(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); input.blur(); }
+    });
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -351,6 +502,7 @@
     app.classList.remove('boosting', 'golden', 'scan-active');
     app.dataset.chase = 'low';
     recordToken++;
+    lastEntry = null;
     session = makeSession();
     world.setZone(0, true);
     world.setScan(false);
@@ -389,6 +541,7 @@
     els.combo.classList.remove('show', 'bump');
     els.toast.classList.remove('show');
     clearTimeout(toastTimer);
+    lastEntry = null;
     app.classList.remove('boosting', 'golden', 'scan-active');
     app.dataset.chase = 'low';
     session = null;
@@ -471,14 +624,22 @@
     }
     markHintUsed();
   }
+  const SWIPE_MIN = 16; // px of travel before a pointer/touch gesture counts as a swipe
   function handleSwipe(dx, dy) {
+    if (state !== 'playing') return;
     const ax = Math.abs(dx), ay = Math.abs(dy);
-    if (Math.max(ax, ay) < 22) return;
+    if (Math.max(ax, ay) < SWIPE_MIN) return;
     if (!swipe || swipe.fired) return;
     swipe.fired = true;
-    if (ax > ay * 1.05) moveLane(dx > 0 ? 1 : -1);
+    // Vertical gestures win unless the swipe is clearly sideways (11° bias toward jump/slide).
+    if (ax > ay * 1.12) moveLane(dx > 0 ? 1 : -1);
     else if (dy < 0) doJump();
     else doSlide();
+  }
+  function findTouch(list, id) {
+    if (!list) return null;
+    for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+    return null;
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -897,12 +1058,15 @@
 
   function showGameOver(reason) {
     const s = session;
-    if (!s) return;
+    if (!s || state === 'gameover') return;
     const finalScore = Math.floor(s.scoreF), finalDist = Math.floor(s.distance);
     const prevBest = save.bestScore;
     const newRecord = finalScore > prevBest && finalScore > 0;
     if (finalScore > save.bestScore) save.bestScore = finalScore;
     if (finalDist > save.bestDistance) save.bestDistance = finalDist;
+    // Persistent leaderboard: every finished run is inserted; only the top 10 are kept.
+    const board = boardInsert({ score: finalScore, distance: finalDist, hearts: s.hearts, suit: save.suit, zone: s.zone });
+    lastEntry = board && board.qualified ? board.entry : null;
     save.totalHearts += s.hearts;
     save.games += 1;
     persist();
@@ -914,6 +1078,16 @@
     els.goDistance.innerHTML = fmt(finalDist) + '<em>m</em>';
     setText(els.goBest, fmt(save.bestScore));
     els.newRecord.classList.toggle('hidden', !newRecord);
+    const qualified = !!(board && board.qualified);
+    if (els.goRank) {
+      els.goRank.classList.toggle('hidden', !qualified);
+      if (qualified) {
+        setText(els.goRankPos, '#' + board.rank);
+        setText(els.goRankNote, board.rank === 1 ? 'TOP OF THE BOARD' : (newRecord ? 'PERSONAL BEST' : 'NEW ENTRY'));
+        if (els.goTagInput && document.activeElement !== els.goTagInput) els.goTagInput.value = lastEntry.name;
+      }
+    }
+    if (els.countdown) els.countdown.classList.add('hidden');
     els.gameover.classList.remove('hidden');
     setState('gameover');
     if (audio) audio.setMode('gameover');
@@ -1202,13 +1376,14 @@
   //  Modals
   // ─────────────────────────────────────────────────────────────
   function openModal(id) {
-    if (state !== 'menu') return;
+    if (state !== 'menu' && state !== 'gameover') return;
     const m = $(id);
     if (!m) return;
     if (modalOpen) { const prev = $(modalOpen); if (prev) prev.classList.add('hidden'); }
     lastFocus = document.activeElement;
     m.classList.remove('hidden');
     modalOpen = id;
+    if (id === 'leaderboard') renderLeaderboard();
     if (audio) { ensureAudio(); audio.sfx('ui'); }
     const closeBtn = m.querySelector('.panel-close') || m.querySelector('[data-close]');
     if (closeBtn) setTimeout(() => { try { closeBtn.focus({ preventScroll: true }); } catch (err) { closeBtn.focus(); } }, 60);
@@ -1301,6 +1476,8 @@
     $('btn-play').addEventListener('click', () => { ensureAudio(); if (audio) audio.sfx('ui'); startRun(); });
     $('btn-howto').addEventListener('click', () => openModal('howto'));
     $('btn-science').addEventListener('click', () => openModal('science'));
+    $('btn-leaderboard').addEventListener('click', () => openModal('leaderboard'));
+    $('btn-go-leaderboard').addEventListener('click', () => openModal('leaderboard'));
     $('btn-pause').addEventListener('click', () => pauseGame());
     $('btn-mute-hud').addEventListener('click', toggleMute);
     $('btn-resume').addEventListener('click', resumeGame);
@@ -1313,6 +1490,10 @@
     document.querySelectorAll('[data-close]').forEach((el) => {
       el.addEventListener('click', (e) => { e.preventDefault(); closeModal(el.dataset.close); });
     });
+
+    // Runner tag inputs (game over rank row + leaderboard panel)
+    bindTagInput(els.goTagInput);
+    bindTagInput(els.lbTagInput);
 
     // Mute & volume (possibly multiple instances)
     document.querySelectorAll('.js-mute').forEach((btn) => {
@@ -1337,24 +1518,52 @@
       btn.addEventListener('mouseenter', () => { /* reserved for sound preview */ });
     });
 
-    // Touch / mouse swipe on the canvas
+    // Swipe input on the canvas:
+    //  • native Touch Events drive fingers (reliable on every mobile browser, incl. older iOS)
+    //  • Pointer Events drive mouse / pen only (touch pointers are ignored to avoid double-firing)
     canvas.addEventListener('pointerdown', (e) => {
-      if (state !== 'playing') return;
+      if (state !== 'playing' || e.pointerType === 'touch') return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, fired: false };
+      swipe = { kind: 'pointer', id: e.pointerId, x: e.clientX, y: e.clientY, fired: false };
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     });
     canvas.addEventListener('pointermove', (e) => {
-      if (!swipe || e.pointerId !== swipe.id || state !== 'playing') return;
+      if (!swipe || swipe.kind !== 'pointer' || e.pointerId !== swipe.id || state !== 'playing') return;
       handleSwipe(e.clientX - swipe.x, e.clientY - swipe.y);
     });
-    const endSwipe = (e) => {
-      if (!swipe || (e && e.pointerId !== swipe.id)) return;
-      if (e && e.type === 'pointerup' && state === 'playing') handleSwipe(e.clientX - swipe.x, e.clientY - swipe.y);
+    const endPointer = (e) => {
+      if (!swipe || swipe.kind !== 'pointer' || e.pointerId !== swipe.id) return;
+      if (e.type === 'pointerup' && state === 'playing') handleSwipe(e.clientX - swipe.x, e.clientY - swipe.y);
       swipe = null;
     };
-    canvas.addEventListener('pointerup', endSwipe);
-    canvas.addEventListener('pointercancel', endSwipe);
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (state !== 'playing') return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      if (swipe && swipe.kind === 'touch') return; // already tracking the first finger
+      swipe = { kind: 'touch', id: t.identifier, x: t.clientX, y: t.clientY, fired: false };
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => {
+      if (!swipe || swipe.kind !== 'touch') return;
+      if (e.cancelable) e.preventDefault(); // block page scroll / pull-to-refresh / URL-bar gestures mid-run
+      if (state !== 'playing') return;
+      const t = findTouch(e.touches, swipe.id) || findTouch(e.changedTouches, swipe.id);
+      if (!t) return;
+      handleSwipe(t.clientX - swipe.x, t.clientY - swipe.y);
+    }, { passive: false });
+    const endTouch = (e) => {
+      if (!swipe || swipe.kind !== 'touch') return;
+      const t = findTouch(e.changedTouches, swipe.id);
+      if (!t && findTouch(e.touches, swipe.id)) return; // some other finger lifted — keep tracking ours
+      if (t && e.type === 'touchend' && state === 'playing') handleSwipe(t.clientX - swipe.x, t.clientY - swipe.y);
+      swipe = null;
+    };
+    canvas.addEventListener('touchend', endTouch, { passive: true });
+    canvas.addEventListener('touchcancel', endTouch, { passive: true });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     // pause when the tab loses focus
@@ -1433,6 +1642,8 @@
       goHearts: $('gameover-hearts'), goDistance: $('gameover-distance'), goBest: $('gameover-best'),
       newRecord: $('new-record'), webglError: $('webgl-error'),
       menuBest: $('menu-best'), menuBestDist: $('menu-best-distance'), menuHearts: $('menu-total-hearts'),
+      goRank: $('go-rank'), goRankPos: $('go-rank-pos'), goRankNote: $('go-rank-note'), goTagInput: $('go-tag-input'),
+      lbList: $('lb-list'), lbEmpty: $('lb-empty'), lbRuns: $('lb-runs'), lbBest: $('lb-best'), lbBestDist: $('lb-best-dist'), lbTagInput: $('lb-tag-input'),
     };
   }
 
@@ -1446,6 +1657,7 @@
   function boot() {
     cacheEls();
     loadSave();
+    if (saveMigrated) persist();
     audio = new AURA.AudioEngine();
     audio.volume = save.volume / 100;
     audio.muted = save.muted;

@@ -273,6 +273,8 @@
       const boost = !!st.boost;
       this.runPhase += dt * (7.2 + spd * 0.3) * (boost ? 1.14 : 1);
       const c = this.runPhase, s = Math.sin(c), cs = Math.cos(c);
+      // Physical jump height (session.y) — raise the whole rig off the ground.
+      const h = Math.max(0, st.height || 0);
       const airT = st.airborne ? 1 : 0;
       const slideT = st.sliding && !st.airborne ? 1 : 0;
       this.airBlend = damp(this.airBlend, airT, 11, dt);
@@ -315,7 +317,8 @@
       const laneVel = st.laneVel || 0;
       bodyRZ = clamp(-laneVel * 0.016, -0.26, 0.26) * (1 - sB * 0.7);
 
-      this.body.position.y = bodyY;
+      this.body.position.y = bodyY + h;
+      this.fx.position.y = h;
       this.body.rotation.set(bodyRX, bodyRY + clamp(-laneVel * 0.008, -0.12, 0.12), bodyRZ);
       this.head.rotation.x = -bodyRX * 0.42;
       this.head.rotation.z = bodyRZ * 0.25;
@@ -350,8 +353,7 @@
         seg.rotation.y = Math.cos(w * 1.1) * 0.28 * (0.3 + k);
       }
 
-      // ground shadow scales with jump height
-      const h = Math.max(0, st.height || 0);
+      // ground shadow stays on the floor and shrinks with jump height
       this.shadow.scale.setScalar(clamp(1 - h * 0.09, 0.55, 1.05));
       this.shadow.material.opacity = clamp(0.46 - h * 0.11, 0.14, 0.46);
 
