@@ -771,12 +771,15 @@
         const k = clamp((chase - 0.08) / 0.74, 0, 1);
         const ck = k * k * (3 - 2 * k);
         if (portrait) {
-          tx = lerp(-1.75, -1.15, ck) + px * 0.5;
-          ty = lerp(2.15, 3.05, ck);
-          tz = lerp(0.9, 3.3, ck);
-          ts = lerp(0.6, 0.86, ck);
+          // Portrait phones have a narrow horizontal field of view: keep the leukocyte
+          // out at the far left edge so it never sits on top of a lane while playing.
+          tx = lerp(-5.4, -4.3, ck) + px * 0.35;
+          ty = lerp(1.05, 2.1, ck);
+          tz = lerp(1.4, 2.8, ck);
+          ts = lerp(0.5, 0.72, ck);
         } else {
-          tx = lerp(-3.95, -2.45, ck) + px * 0.55;
+          // Wide/landscape: loom in from the far left edge, staying clear of the left lane.
+          tx = lerp(-4.25, -2.95, ck) + px * 0.55;
           ty = lerp(1.78, 2.85, ck);
           tz = lerp(2.5, 4.7, ck);
           ts = lerp(0.7, 0.98, ck);
